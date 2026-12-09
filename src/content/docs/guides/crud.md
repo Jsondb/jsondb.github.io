@@ -18,7 +18,19 @@ The examples use the `User` class from the [quick start](/start/quick-start/).
 
 "Fails" means an `InvalidJsonDbApiUsageException` (a `RuntimeException`), and nothing is written.
 
+### When a write can't be saved
+
 Any write can also fail because JsonDB can't save the file, for example when the database folder stops being writable while it's open. It then throws `JsonDBException`, also a `RuntimeException`, and the collection is left as it was, both in memory and on disk. This applies to `findAndModify` and the other [query-based writes](/guides/find-and-modify/) too.
+
+The exception's message says what failed, and `getCause()` is the underlying `IOException` (from 1.1.102). JsonDB doesn't log the failure itself, so log it where you catch it:
+
+```java
+try {
+  db.insert(user);
+} catch (JsonDBException e) {
+  log.error("Couldn't save user {}", user.getId(), e);  // e.getCause() is the IOException
+}
+```
 
 ## insert
 
