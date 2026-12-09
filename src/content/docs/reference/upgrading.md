@@ -1,20 +1,20 @@
 ---
 title: Upgrading
-description: What to change, and what behaves differently, when moving from JsonDB 1.0.x or an earlier 1.1 release to 1.1.93.
+description: What to change, and what behaves differently, when moving from JsonDB 1.0.x or an earlier 1.1 release to 1.1.102.
 ---
 
 1.1.0 was the first release since 1.0.115 in March 2020. Most code upgrades by changing the version number, but some behaviour has changed. Check this list, especially if you build queries from user input, use `findAndModify`, or migrate schemas.
 
 ## Dependency
 
-Change the version to `1.1.93`. Drop any `-j8` or `-j11` suffix; one build now runs on Java 8 and later:
+Change the version to `1.1.102`. Drop any `-j8` or `-j11` suffix; one build now runs on Java 8 and later:
 
 ```diff lang="xml"
  <dependency>
    <groupId>io.jsondb</groupId>
    <artifactId>jsondb-core</artifactId>
 -  <version>1.0.115-j11</version>
-+  <version>1.1.93</version>
++  <version>1.1.102</version>
  </dependency>
 ```
 
@@ -82,9 +82,16 @@ These fixes need no change to your code, but they may explain odd behaviour you 
 - A misspelt collection name given to `insert`, `save`, `upsert` or `remove` threw a bare `NullPointerException` (fixed in 1.1.63).
 - A file-change listener added after the last one was removed received no events (fixed in 1.1.63).
 
+## From 1.1.93
+
+Change the version to `1.1.102`. Check these changes:
+
+- **A write that can't be saved now gives you the reason.** The `JsonDBException` carries the underlying `IOException` as its cause, and its message says what failed. JsonDB no longer also logs the failure at `ERROR`, so if you relied on that log line, log the exception where you catch it. See [Inserting, saving and removing](/guides/crud/#when-a-write-cant-be-saved).
+- **If you call `io.jsondb.io.JsonWriter` directly**, its `appendToJsonFile`, `updateInJsonFile`, `removeFromJsonFile`, `reWriteJsonFile` and `renameKeyInJsonFile` methods used to return `false` when the file couldn't be saved. They now throw that `JsonDBException`. Code that only uses `JsonDBTemplate` needs no change.
+
 ## From 1.1.63
 
-Change the version to `1.1.93`. Check these changes:
+Upgrade straight to `1.1.102`, and read [From 1.1.93](#from-1193) too. Check these changes, made in 1.1.93:
 
 - **A folder JsonDB can't write to no longer opens as an empty database.** Creating the template throws `InvalidJsonDbApiUsageException` saying the folder isn't writable. To read such a folder, for example a read-only mount, open it in read-only mode with `JsonDBConfig.setReadOnly(true)` and the new `JsonDBTemplate(JsonDBConfig)` constructor.
 - **Numeric ids are generated.** A document whose `@Id` is a `Long`, `Integer`, `long` or `int` and that's saved without an id now gets the next number after the highest id in its collection. For `long` and `int`, 0 counts as no id: if you have such a document stored under 0, `upsert` of it now inserts a new document, so give it another id.
@@ -95,6 +102,6 @@ Change the version to `1.1.93`. Check these changes:
 
 ## From 1.1.16
 
-Upgrade straight to `1.1.93`, and read [From 1.1.63](#from-1163) too. Every fix marked 1.1.63 above applies to you. The other change to check for is that writes which can't be saved now throw `JsonDBException` instead of returning normally; see [Errors that used to be hidden now surface](#errors-that-used-to-be-hidden-now-surface).
+Upgrade straight to `1.1.102`, and read [From 1.1.93](#from-1193) and [From 1.1.63](#from-1163) too. Every fix marked 1.1.63 above applies to you. The other change to check for is that writes which can't be saved now throw `JsonDBException` instead of returning normally; see [Errors that used to be hidden now surface](#errors-that-used-to-be-hidden-now-surface).
 
 The [changelog](https://github.com/Jsondb/jsondb-core/blob/master/CHANGELOG.md) has the full list.
